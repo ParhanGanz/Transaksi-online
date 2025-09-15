@@ -22,6 +22,17 @@
                         @error('category_id') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
 
+                   <div class="mb-3">
+                     <label class="block text-sm font-medium text-gray-700">Supplier</label>
+                        <select name="supplier_id" class="mt-1 w-full rounded border-gray-300" required>
+                         <option value="">-- Pilih Supplier --</option>
+                      @foreach($suppliers as $supplier)
+            <option value="{{ $supplier->id }}">{{ $supplier->name }}</option>
+                       @endforeach
+                    </select>
+                        </div>
+
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700">Nama Produk</label>
@@ -64,6 +75,7 @@
                         <input type="file" name="image" class="mt-1 w-full rounded border-gray-300">
                         @error('image') <p class="text-sm text-red-600 mt-1">{{ $message }}</p> @enderror
                     </div>
+
 
                     <div class="flex items-center justify-end gap-3">
                         <a href="{{ route('products.index') }}" class="px-4 py-2 rounded border text-gray-700">Batal</a>

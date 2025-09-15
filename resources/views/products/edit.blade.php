@@ -54,6 +54,18 @@
                         </div>
                     </div>
 
+                    <div class="mb-4">
+    <label for="supplier_id" class="block text-gray-700">Supplier</label>
+    <select name="supplier_id" id="supplier_id" class="w-full border rounded px-3 py-2">
+        @foreach($suppliers as $supplier)
+            <option value="{{ $supplier->id }}" {{ old('supplier_id', $product->supplier_id ?? '') == $supplier->id ? 'selected' : '' }}>
+                {{ $supplier->name }}
+            </option>
+        @endforeach
+    </select>
+</div>
+
+
                     <div>
                         <label class="block text-sm font-medium text-gray-700">Deskripsi</label>
                         <textarea name="description" rows="4" class="mt-1 w-full rounded border-gray-300"

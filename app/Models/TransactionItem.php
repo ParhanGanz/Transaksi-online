@@ -8,17 +8,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class TransactionItem extends Model
 {
     protected $fillable = [
-        'transaction_id', 'product_id', 'qty', 'price', 'subtotal',
+        'transaction_id', 'product_id',
+        'qty', 'price', 'subtotal',
+        'discount_amount', 'final_subtotal',
     ];
 
-    public function transaction(): BelongsTo {
+    public function transaction()
+    {
         return $this->belongsTo(Transaction::class);
     }
 
-    // TransactionItem.php
-public function product()
-{
-    return $this->belongsTo(Product::class);
-}
-
+    public function product()
+    {
+        return $this->belongsTo(Product::class);
+    }
 }

@@ -19,13 +19,16 @@
     <x-nav-link :href="route('categories.index')" :active="request()->routeIs('categories.*')">
         {{ __('Kategori') }}
     </x-nav-link>
-
+    <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('products.*')">
+        {{ __('Supplier') }}
+    </x-nav-link>
     <x-nav-link :href="route('products.index')" :active="request()->routeIs('products.*')">
         {{ __('Produk') }}
     </x-nav-link>
     <x-nav-link :href="route('transactions.index')" :active="request()->routeIs('products.*')">
         {{ __('Transaksi') }}
     </x-nav-link>
+ 
 </div>
 
 

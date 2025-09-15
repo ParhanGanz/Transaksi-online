@@ -51,22 +51,36 @@
                                     <th class="px-3 py-2 text-left">Produk</th>
                                     <th class="px-3 py-2 text-left w-28">Harga</th>
                                     <th class="px-3 py-2 text-left w-24">Qty</th>
+                                    <th class="px-3 py-2 text-left w-28">Diskon</th>
                                     <th class="px-3 py-2 text-left w-32">Subtotal</th>
                                     <th class="px-3 py-2 w-12"></th>
                                 </tr>
                             </thead>
                             <tbody id="itemsBody" class="divide-y">
-                                <!-- Baris dinamis disisipkan di sini -->
+                                <!-- Baris dinamis -->
                             </tbody>
                         </table>
                     </div>
 
-                    <div class="mt-4 flex items-center justify-end gap-6">
-                        <div class="text-lg">
-                            <span class="text-gray-600 me-2">Total:</span>
+                    <div class="mt-4 flex flex-col items-end gap-2 text-lg">
+                        <div>
+                            <span class="text-gray-600 me-2">Subtotal:</span>
+                            <span id="subtotalEl" class="font-semibold text-gray-800">Rp 0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600 me-2">Total Diskon:</span>
+                            <span id="discountEl" class="font-semibold text-red-600">Rp 0</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-600 me-2">Total Bayar:</span>
                             <span id="grandTotal" class="font-bold text-blue-700">Rp 0</span>
                         </div>
                     </div>
+
+                    <p class="mt-3 text-sm text-gray-500">
+                        💡 <strong>Catatan Diskon:</strong> Setiap pembelian produk mendapat potongan Rp1.000 per pcs.
+                        Contoh: beli 5 pcs → diskon Rp5.000 otomatis diterapkan.
+                    </p>
                 </div>
 
                 <div class="mt-6 flex items-center justify-end gap-3">
@@ -81,16 +95,14 @@
         </div>
     </div>
 
-    {{-- Template baris item (disembunyikan) --}}
+    {{-- Template baris item --}}
     <template id="rowTemplate">
         <tr class="item-row">
             <td class="px-3 py-2">
                 <select name="items[IDX][product_id]" class="productSelect w-full rounded border-gray-300">
                     <option value="">— pilih produk —</option>
                     @foreach($products as $p)
-                        <option value="{{ $p->id }}"
-                                data-price="{{ $p->price }}"
-                                data-stock="{{ $p->stock }}">
+                        <option value="{{ $p->id }}" data-price="{{ $p->price }}" data-stock="{{ $p->stock }}">
                             {{ $p->name }} — stok: {{ $p->stock }}
                         </option>
                     @endforeach
@@ -101,6 +113,10 @@
             </td>
             <td class="px-3 py-2">
                 <input type="number" name="items[IDX][qty]" class="qtyInput w-full rounded border-gray-300" min="1" value="1">
+            </td>
+            <td class="px-3 py-2">
+                <input type="text" class="discountDisplay w-full rounded border-gray-300 bg-gray-50 text-red-600" value="0" readonly>
+                <input type="hidden" name="items[IDX][discount]" class="discountHidden" value="0">
             </td>
             <td class="px-3 py-2">
                 <input type="text" class="subtotalInput w-full rounded border-gray-300 bg-gray-50" value="0" readonly>
@@ -116,6 +132,8 @@
             const body = document.getElementById('itemsBody');
             const addBtn = document.getElementById('addRow');
             const tpl = document.getElementById('rowTemplate').innerHTML;
+            const subtotalEl = document.getElementById('subtotalEl');
+            const discountEl = document.getElementById('discountEl');
             const grandTotalEl = document.getElementById('grandTotal');
             let idx = 0;
 
@@ -131,28 +149,39 @@
                 const qtyEl  = tr.querySelector('.qtyInput');
                 let qty      = Number(qtyEl.value || 0);
 
-                // clamp qty minimal 1 & maksimal stok
                 if (qty < 1) qty = 1;
                 if (stock > 0 && qty > stock) qty = stock;
                 qtyEl.value = qty;
 
-                const subtotal = price * qty;
+                // aturan diskon otomatis = Rp1.000 per pcs
+                const discount = qty * 1000;
+                const subtotal = (price * qty) - discount;
 
                 tr.querySelector('.priceInput').value = price.toLocaleString('id-ID');
+                tr.querySelector('.discountDisplay').value = discount.toLocaleString('id-ID');
+                tr.querySelector('.discountHidden').value = discount;
                 tr.querySelector('.subtotalInput').value = subtotal.toLocaleString('id-ID');
 
                 recalcGrand();
             }
 
             function recalcGrand() {
-                let sum = 0;
+                let sumSubtotal = 0;
+                let sumDisc = 0;
+
                 body.querySelectorAll('.item-row').forEach(tr => {
                     const select = tr.querySelector('.productSelect');
                     const price  = Number(select.selectedOptions[0]?.dataset.price || 0);
                     const qty    = Number(tr.querySelector('.qtyInput').value || 0);
-                    sum += price * qty;
+                    const disc   = Number(tr.querySelector('.discountHidden').value || 0);
+
+                    sumSubtotal += price * qty;
+                    sumDisc += disc;
                 });
-                grandTotalEl.textContent = formatRp(sum);
+
+                subtotalEl.textContent = formatRp(sumSubtotal);
+                discountEl.textContent = formatRp(sumDisc);
+                grandTotalEl.textContent = formatRp(sumSubtotal - sumDisc);
             }
 
             function wireRow(tr) {
@@ -173,9 +202,7 @@
                 wireRow(tr);
             }
 
-            // at least one row to start
-            addRow();
-
+            addRow(); // minimal 1 baris
             addBtn.addEventListener('click', addRow);
         })();
     </script>
